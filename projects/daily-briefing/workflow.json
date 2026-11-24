@@ -1,0 +1,165 @@
+{
+  "name": "1 - Weather Briefing (Self Project)",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "https://api.open-meteo.com/v1/forecast?latitude=14.64168&longitude=120.48184&current=is_day,rain,showers,snowfall,precipitation,apparent_temperature&timezone=auto",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -240,
+        0
+      ],
+      "id": "e5c45344-c4e7-4ce2-8c6d-c7dc54d204d6",
+      "name": "WeatherForecast"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8263c207-5fc0-4c98-8f1c-cb5d919b5bfa",
+              "name": "current_time",
+              "value": "={{ \"Hey! we are in the \" + $json.timezone + \" Timezone and it is currently: \" + $json.current.time }}",
+              "type": "string"
+            },
+            {
+              "id": "fb8de113-de69-4c91-92e9-4c89efd2e634",
+              "name": "temperature_current",
+              "value": "={{ 'The current temperature rignt now is: ' + $json.current.apparent_temperature + ' Celsius' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -48,
+        0
+      ],
+      "id": "be52008f-9b5d-4bcc-b050-2571c230123c",
+      "name": "CreateMessage"
+    },
+    {
+      "parameters": {
+        "chatId": "7067647381",
+        "text": "={{ $json.current_time }} \n{{ $json.temperature_current }}",
+        "replyMarkup": "=",
+        "forceReply": {},
+        "replyKeyboardOptions": {},
+        "replyKeyboardRemove": {},
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        144,
+        0
+      ],
+      "id": "fd6b458f-7a8e-47c2-a840-56046fa5cefc",
+      "name": "Send a text message",
+      "webhookId": "a46439be-564b-4f18-922f-a4ea6a20e9a1",
+      "credentials": {
+        "telegramApi": {
+          "id": "7o0ztquNjkzhe4A0",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 19
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -432,
+        0
+      ],
+      "id": "a8aa281c-0e0b-4244-aa8a-b15fed9c1a0f",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "content": "Mini Weather Briefing project that messages the user about the current temperature within their timezone\n\n-Uses open-source Weather forecast",
+        "width": 256
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -208,
+        -240
+      ],
+      "typeVersion": 1,
+      "id": "d815eca1-969e-4944-afb9-db4a3d76436e",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "WeatherForecast": {
+      "main": [
+        [
+          {
+            "node": "CreateMessage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CreateMessage": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "WeatherForecast",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "dbc66b4f-8bbe-4cd2-a1ac-b7a50c2befaa",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7a84a0587099d890a1b3be60949e406e7771a58dd51f3c8f93f07c4ed64307d5"
+  },
+  "nodeGroups": [],
+  "id": "6rTBtuJGjma8W99n",
+  "tags": [
+    {
+      "name": "Self Projects",
+      "id": "EIcAgczDq1NBr7oc",
+      "updatedAt": "2026-11-24T07:54:16.902Z",
+      "createdAt": "2026-11-24T07:54:16.902Z"
+    }
+  ]
+}
