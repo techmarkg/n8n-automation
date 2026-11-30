@@ -1,5 +1,7 @@
 # 01 - Daily Briefing
 
+![Workflow canvas](screenshots/workflow.png)
+
 Sends a daily weather summary to Telegram at 7:00 AM.
 
 ## Services used
