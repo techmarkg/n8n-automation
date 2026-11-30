@@ -46,7 +46,7 @@
     },
     {
       "parameters": {
-        "chatId": "7067647381",
+        "chatId": "your-chat-id",
         "text": "={{ $json.current_time }} \n{{ $json.temperature_current }}",
         "replyMarkup": "=",
         "forceReply": {},
