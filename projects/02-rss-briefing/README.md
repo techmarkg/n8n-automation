@@ -2,7 +2,7 @@
 
 Sends a daily email with the top articles from my favorite RSS feeds, filtered by keywords.
 
-![Workflow canvas](screenshots/canvas.png)
+![Workflow canvas](screenshots/workflow.png)
 
 ## What it does
 1. Reads the latest articles from two RSS feeds
