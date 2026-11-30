@@ -1,0 +1,318 @@
+{
+  "name": "2 - RSS Briefing (Self-Project)",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "https://hnrss.org/frontpage",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        -416,
+        64
+      ],
+      "id": "8b42c8e0-3fa0-410c-b6ed-6d7adf6d07b1",
+      "name": "HNRS Reader"
+    },
+    {
+      "parameters": {
+        "url": "https://www.freecodecamp.org/news/rss/",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        -416,
+        -128
+      ],
+      "id": "8f7d935e-5a1a-486d-b306-d2d54c9a1735",
+      "name": "FreeCodeCampReader"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -128,
+        -32
+      ],
+      "id": "500c185e-1cd1-4599-81af-1402839e980d",
+      "name": "MergeRSSData"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "32fb7ab7-f5be-45bb-bfa1-427bd9250287",
+              "leftValue": "={{ $json.title }}",
+              "rightValue": "AI",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "d06e8511-ac75-4881-a657-da97e8b628bb",
+              "leftValue": "={{ $json.title }}",
+              "rightValue": "automation",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "5eb37404-fcc8-46a1-b1e5-fe5d167074c0",
+              "leftValue": "={{ $json.title }}",
+              "rightValue": "python",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {
+          "ignoreCase": true
+        }
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        80,
+        -32
+      ],
+      "id": "269382ec-13ae-4310-800d-2efcc29824b9",
+      "name": "FilterKeywords"
+    },
+    {
+      "parameters": {
+        "maxItems": 5
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        272,
+        -32
+      ],
+      "id": "48a5e8d3-7c2c-42fb-a7e8-07923976e8c9",
+      "name": "LimitData"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "rssData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        448,
+        -32
+      ],
+      "id": "5a1b682e-a567-4266-b2f2-0585829343f0",
+      "name": "AggregateIntoOneField"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "751c9e34-eb39-463f-862c-92a77d61ab73",
+              "name": "message",
+              "value": "={{ $json.rssData.map(i => '• ' + i.title + i.link).join('\\n\\n') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        640,
+        -32
+      ],
+      "id": "b4ef1d15-61b8-44de-9d94-1716ac442e63",
+      "name": "MessageField"
+    },
+    {
+      "parameters": {
+        "fromEmail": "your-email@example.com",
+        "toEmail": "your-email@example.com",
+        "subject": "Daily RSS Briefing",
+        "emailFormat": "text",
+        "text": "={{ $json.message }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        832,
+        -32
+      ],
+      "id": "a47db09a-e60d-4e47-8453-e9120f87e31c",
+      "name": "SendsEmails",
+      "webhookId": "d38d2563-f973-4723-b029-4a1014207356",
+      "credentials": {
+        "smtp": {
+          "id": "Icrqje1OlLEED6iw",
+          "name": "SMTP Credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "Daily RSS Briefing\n\n- This project is a self-project. an RSS Briefing automation workflow that reads RSS XML links, filters relevant keywords and sends updates through emails ",
+        "height": 112,
+        "width": 512
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -96,
+        -368
+      ],
+      "typeVersion": 1,
+      "id": "5038524a-f44c-48c4-a47b-477a96b314e2",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 19
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -672,
+        -32
+      ],
+      "id": "9be1f12b-bbca-4803-baab-c3139f9d57fa",
+      "name": "Schedule Trigger"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "FreeCodeCampReader": {
+      "main": [
+        [
+          {
+            "node": "MergeRSSData",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HNRS Reader": {
+      "main": [
+        [
+          {
+            "node": "MergeRSSData",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "MergeRSSData": {
+      "main": [
+        [
+          {
+            "node": "FilterKeywords",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FilterKeywords": {
+      "main": [
+        [
+          {
+            "node": "LimitData",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LimitData": {
+      "main": [
+        [
+          {
+            "node": "AggregateIntoOneField",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AggregateIntoOneField": {
+      "main": [
+        [
+          {
+            "node": "MessageField",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MessageField": {
+      "main": [
+        [
+          {
+            "node": "SendsEmails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "FreeCodeCampReader",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HNRS Reader",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "1074a047-7546-42e8-a653-1787e2521b23",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7a84a0587099d890a1b3be60949e406e7771a58dd51f3c8f93f07c4ed64307d5"
+  },
+  "nodeGroups": [],
+  "id": "aIjw4gMvvUdR4KFU",
+  "tags": []
+}
